@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumex AI</title>
+
+<style>
+body {
+    margin:0;
+    font-family:Arial;
+    background:#0f2027;
+    color:white;
+}
+
+.chat {
+    max-width:800px;
+    margin:auto;
+    height:90vh;
+    display:flex;
+    flex-direction:column;
+}
+
+.messages {
+    flex:1;
+    overflow:auto;
+}
+
+.msg {
+    margin:10px;
+    padding:10px;
+    border-radius:15px;
+    max-width:70%;
+}
+
+.user {
+    background:#00c6ff;
+    margin-left:auto;
+}
+
+.ai {
+    background:#222;
+}
+
+.input-area {
+    display:flex;
+}
+
+input {
+    flex:1;
+    padding:15px;
+}
+
+button {
+    padding:15px;
+    background:#00c6ff;
+    border:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat">
+<h2>Lumex AI</h2>
+
+<div class="messages" id="messages"></div>
+
+<div class="input-area">
+<input id="input">
+<button onclick="send()">Send</button>
+</div>
+</div>
+
+<script>
+document.getElementById("input").addEventListener("keydown", e=>{
+    if(e.key==="Enter") send();
+});
+
+async function send(){
+    let input = document.getElementById("input");
+    let msg = input.value;
+    if(!msg) return;
+
+    let messages = document.getElementById("messages");
+
+    messages.innerHTML += `<div class="msg user">${msg}</div>`;
+    input.value="";
+
+    let aiDiv = document.createElement("div");
+    aiDiv.className="msg ai";
+    aiDiv.innerText="Typing...";
+    messages.appendChild(aiDiv);
+
+    let res = await fetch("https://YOUR-APP.onrender.com/chat", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({message:msg})
+    });
+
+    let data = await res.json();
+
+    aiDiv.innerText = data.reply;
+}
+</script>
+
+</body>
+</html>
